@@ -28,7 +28,7 @@ extension KMChatMessageViewModel {
 
     private var captionContentType: Message.ContentType {
         switch contentType {
-        case .text, .html, .attachment:
+        case .text, .html:
             return contentType
         default:
             return .text

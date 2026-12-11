@@ -46,7 +46,7 @@ class KMChatHTTPManager: NSObject {
     var buffer = NSMutableData()
     var session: URLSession?
     var uploadTask: KMChatUploadTask?
-    /// Set when the upload response body arrives, so a 200 response without a body can be reported as a failure.
+    /// Set when the upload response body arrives and its result is reported, so each upload reports only one result.
     private var uploadResponseReceived = false
     var downloadTask: KMChatDownloadTask?
 
@@ -292,11 +292,10 @@ extension KMChatHTTPManager: URLSessionDataDelegate {
         }
     }
 
-    func urlSession(_: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        // A successful upload is reported when its response arrives; report errors, non-200 responses and missing bodies here.
+    func urlSession(_: URLSession, task _: URLSessionTask, didCompleteWithError error: Error?) {
+        // The result is reported when a 200 response body arrives; report errors, non-200 responses and missing bodies here.
         if downloadTask == nil, let uploadTask = uploadTask {
-            let statusCode = (task.response as? HTTPURLResponse)?.statusCode
-            if error != nil || statusCode != 200 || !uploadResponseReceived {
+            if !uploadResponseReceived {
                 uploadFailed(uploadTask, error: error)
             }
             return
