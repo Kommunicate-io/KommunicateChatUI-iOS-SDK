@@ -2,6 +2,11 @@
 
 The changelog for [KommunicateChatUI-iOS-SDK](https://github.com/Kommunicate-io/KommunicateChatUI-iOS-SDK). Also see the [releases](https://github.com/Kommunicate-io/KommunicateChatUI-iOS-SDK/releases) on Github.
 
+## [1.5.8] 2026-12-11
+- Audio files can be sent from the document picker (`DocumentType.audio`)
+- Rich messages now render when the rich message metadata is sent with other message content types
+- Fixed attachment upload failure handling and upload during auth token refresh
+
 ## [1.5.7] 2026-11-13
 - Fixed card image layout
 
