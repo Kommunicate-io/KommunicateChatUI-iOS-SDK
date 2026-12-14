@@ -278,7 +278,21 @@ open class KMChatChatBar: UIView, Localizable {
     private var lineImageTrailingToSend: NSLayoutConstraint?
     private var lineImageTrailingToVoiceMode: NSLayoutConstraint?
 
+    let attachmentPreview: KMChatAttachmentPreviewView = {
+        let view = KMChatAttachmentPreviewView()
+        view.isHidden = true
+        return view
+    }()
+
+    var onSendAttachment: ((NSAttributedString) -> Void)?
+    var onAttachmentRemoved: (() -> Void)?
+
+    var hasPendingAttachment: Bool {
+        !attachmentPreview.isHidden
+    }
+
     private enum ConstraintIdentifier: String {
+        case attachmentPreviewHeight
         case mediaBackgroudViewHeight
         case poweredByMessageHeight
         case headerViewHeight
@@ -289,7 +303,9 @@ open class KMChatChatBar: UIView, Localizable {
         switch button {
         case sendButton:
             let attributedText = textView.attributedText ?? NSAttributedString(string: textView.text)
-            if attributedText.string.lengthOfBytes(using: .utf8) > 0 {
+            if hasPendingAttachment {
+                onSendAttachment?(attributedText)
+            } else if attributedText.string.lengthOfBytes(using: .utf8) > 0 {
                 action?(.sendText(button, attributedText))
             }
         case plusButton:
@@ -560,7 +576,8 @@ open class KMChatChatBar: UIView, Localizable {
             soundRec,
             poweredByMessageTextView,
             languageSelectionButton,
-            voiceModeButton
+            voiceModeButton,
+            attachmentPreview
         ])
 
         lineView.topAnchor.constraint(equalTo: headerView.bottomAnchor).isActive = true
@@ -631,7 +648,15 @@ open class KMChatChatBar: UIView, Localizable {
             languageSelectionButton.isHidden = true
             textView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 3).isActive = true
         }
-        textView.topAnchor.constraint(equalTo: poweredByMessageTextView.bottomAnchor, constant: 0).isActive = true
+        attachmentPreview.topAnchor.constraint(equalTo: poweredByMessageTextView.bottomAnchor).isActive = true
+        attachmentPreview.leadingAnchor.constraint(equalTo: leadingAnchor).isActive = true
+        attachmentPreview.trailingAnchor.constraint(equalTo: trailingAnchor).isActive = true
+        attachmentPreview.heightAnchor.constraintEqualToAnchor(constant: 0, identifier: ConstraintIdentifier.attachmentPreviewHeight.rawValue).isActive = true
+        attachmentPreview.onRemove = { [weak self] in
+            self?.hideAttachmentPreview()
+            self?.onAttachmentRemoved?()
+        }
+        textView.topAnchor.constraint(equalTo: attachmentPreview.bottomAnchor, constant: 0).isActive = true
         textView.bottomAnchor.constraint(equalTo: bottomGrayView.topAnchor, constant: 0).isActive = true
         poweredByMessageTextView.leadingAnchor.constraint(equalTo: leadingAnchor).isActive = true
         poweredByMessageTextView.trailingAnchor.constraint(equalTo: trailingAnchor).isActive = true
@@ -738,6 +763,7 @@ open class KMChatChatBar: UIView, Localizable {
     }
 
     func toggleButtonInChatBar(hide: Bool) {
+        let hide = hide && !hasPendingAttachment
         if !isMicButtonHidden {
             sendButton.isHidden = hide
             micButton.isHidden = !hide
@@ -745,9 +771,27 @@ open class KMChatChatBar: UIView, Localizable {
         voiceModeButton.isHidden = !isVoiceModeAvailable || !hide
     }
 
+    func showAttachmentPreview(thumbnail: UIImage?, isVideo: Bool, name: String, meta: String) {
+        let accent = configuration.chatBar.sendButtonTintColor ?? KMChatAppSettingsUserDefaults().getAttachmentIconsTintColor()
+        attachmentPreview.configure(thumbnail: thumbnail, isVideo: isVideo, name: name, meta: meta, accentColor: accent)
+        attachmentPreview.isHidden = false
+        attachmentPreview.constraint(withIdentifier: ConstraintIdentifier.attachmentPreviewHeight.rawValue)?.constant = 60
+        toggleButtonInChatBar(hide: false)
+        layoutIfNeeded()
+        textView.becomeFirstResponder()
+    }
+
+    func hideAttachmentPreview() {
+        guard hasPendingAttachment else { return }
+        attachmentPreview.isHidden = true
+        attachmentPreview.constraint(withIdentifier: ConstraintIdentifier.attachmentPreviewHeight.rawValue)?.constant = 0
+        toggleButtonInChatBar(hide: textView.text.isEmpty)
+        layoutIfNeeded()
+    }
+
     public func setVoiceModeAvailable(_ available: Bool) {
         isVoiceModeAvailable = available
-        voiceModeButton.isHidden = !available || !textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        voiceModeButton.isHidden = !available || hasPendingAttachment || !textView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if available {
             lineImageTrailingToSend?.isActive = false
             lineImageTrailingToVoiceMode?.isActive = true

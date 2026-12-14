@@ -10,10 +10,14 @@ import KommunicateCore_iOS_SDK
 
 extension KMChatConversationViewController: KMChatCustomCameraProtocol {
     func customCameraDidTakePicture(cropedImage: UIImage) {
+        customCameraDidTakePicture(cropedImage: cropedImage, caption: "")
+    }
+
+    func customCameraDidTakePicture(cropedImage: UIImage, caption: String) {
         print("Image call done")
         isJustSent = true
 
-        let (message, indexPath) = viewModel.send(photo: cropedImage, metadata: configuration.messageMetadata, caption: "")
+        let (message, indexPath) = viewModel.send(photo: cropedImage, metadata: configuration.messageMetadata, caption: caption)
         guard message != nil, let newIndexPath = indexPath else { return }
         tableView.beginUpdates()
         tableView.insertSections(IndexSet(integer: newIndexPath.section), with: .automatic)

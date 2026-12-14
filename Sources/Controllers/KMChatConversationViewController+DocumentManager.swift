@@ -9,6 +9,14 @@ import KommunicateCore_iOS_SDK
 import UIKit
 
 extension KMChatConversationViewController: KMChatDocumentManagerDelegate {
+    func documentsSelected(_ documents: [(url: URL, fileName: String)]) {
+        if documents.count == 1, let document = documents.first {
+            showPendingDocument(at: document.url, fileName: document.fileName)
+            return
+        }
+        documents.forEach { documentSelected(at: $0.url, fileName: $0.fileName) }
+    }
+
     func documentSelected(at url: URL, fileName: String) {
         // We are getting file size in KB
         if let size = FileManager().sizeOfFile(atPath: url.path), size > (KMCoreSettings.getMaxImageSizeForUploadInMB() * 1024) {

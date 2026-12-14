@@ -9,7 +9,7 @@ import MobileCoreServices
 import UIKit
 
 protocol KMChatDocumentManagerDelegate: AnyObject {
-    func documentSelected(at url: URL, fileName: String)
+    func documentsSelected(_ documents: [(url: URL, fileName: String)])
 }
 
 class KMChatDocumentManager: NSObject {
@@ -19,6 +19,7 @@ class KMChatDocumentManager: NSObject {
         let types = KMDocumentConfiguration.shared.getDocumentOptions()
         let importMenu = UIDocumentPickerViewController(documentTypes: types, in: .import)
         importMenu.delegate = self
+        importMenu.allowsMultipleSelection = true
         importMenu.modalPresentationStyle = .formSheet
         controller.present(importMenu, animated: true)
     }
@@ -27,7 +28,18 @@ class KMChatDocumentManager: NSObject {
 extension KMChatDocumentManager: UIDocumentPickerDelegate, UINavigationControllerDelegate {
     func documentPicker(_: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         print("Documents selected: \(urls.description)")
-        let url = urls[0]
+        var documents: [(url: URL, fileName: String)] = []
+        for url in urls {
+            if let document = importDocument(at: url) {
+                documents.append(document)
+            }
+        }
+        guard !documents.isEmpty else { return }
+        delegate?.documentsSelected(documents)
+    }
+
+    private func importDocument(at url: URL) -> (url: URL, fileName: String)? {
+        var document: (url: URL, fileName: String)?
         let isSecuredURL = url.startAccessingSecurityScopedResource() == true
         let coordinator = NSFileCoordinator()
         var error: NSError?
@@ -51,8 +63,9 @@ extension KMChatDocumentManager: UIDocumentPickerDelegate, UINavigationControlle
             if isSecuredURL {
                 url.stopAccessingSecurityScopedResource()
             }
-            delegate?.documentSelected(at: newFileURL, fileName: fileName)
+            document = (newFileURL, fileName)
         }
+        return document
     }
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
