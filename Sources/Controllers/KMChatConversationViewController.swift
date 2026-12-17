@@ -159,6 +159,7 @@ open class KMChatConversationViewController: KMChatBaseViewController, Localizab
     fileprivate var profanityFilter: ProfanityFilter?
     var activeTextField: UITextField?
     var documentManager = KMChatDocumentManager()
+    var pendingAttachment: KMChatPendingAttachment?
     lazy var photoPicker = KMChatPhotoPicker(
         localizationFileName: localizedStringFileName,
         selectionLimit: configuration.chatBar.photosSelectionLimit
@@ -1254,6 +1255,12 @@ open class KMChatConversationViewController: KMChatBaseViewController, Localizab
         chatBar.setComingSoonDelegate(delegate: view)
         documentManager.delegate = self
         photoPicker.delegate = self
+        chatBar.onSendAttachment = { [weak self] text in
+            self?.sendPendingAttachment(text: text)
+        }
+        chatBar.onAttachmentRemoved = { [weak self] in
+            self?.pendingAttachment = nil
+        }
         chatBar.action = { [weak self] action in
 
             guard let weakSelf = self else {
@@ -1379,7 +1386,7 @@ open class KMChatConversationViewController: KMChatBaseViewController, Localizab
                 self?.present(nav, animated: true, completion: {})
             case let .cameraButtonClicked(button):
                 KMChatCustomEventHandler.shared.publish(triggeredEvent: KMCustomEvent.cameraButtonClicked, data: nil)
-                guard let vc = KMChatCustomCameraViewController.makeInstanceWith(delegate: weakSelf, and: weakSelf.configuration)
+                guard let vc = KMChatCustomCameraViewController.makeInstanceWith(delegate: weakSelf, and: weakSelf.configuration, allowsCaption: true)
                 else {
                     button.isUserInteractionEnabled = true
                     return
@@ -1453,7 +1460,7 @@ open class KMChatConversationViewController: KMChatBaseViewController, Localizab
         }
     }
 
-    private func isMessageAllowedByProfanityFilter(_ message: String) -> Bool {
+    func isMessageAllowedByProfanityFilter(_ message: String) -> Bool {
         guard let profanityFilter = profanityFilter,
               profanityFilter.containsRestrictedWords(text: message) else {
             return true
@@ -3505,6 +3512,14 @@ extension KMChatConversationViewController: ALMQTTConversationDelegate {
 
 extension KMChatConversationViewController: KMChatCustomPickerDelegate {
     func filesSelected(images: [UIImage], gifs: [String], videos: [String], caption: String) {
+        if images.count + gifs.count + videos.count == 1, caption.isEmpty {
+            showPendingMedia(images: images, gifs: gifs, videos: videos)
+            return
+        }
+        sendMediaFiles(images: images, gifs: gifs, videos: videos, caption: caption)
+    }
+
+    func sendMediaFiles(images: [UIImage], gifs: [String], videos: [String], caption: String) {
         let fileCount = images.count + videos.count + gifs.count
         for index in 0 ..< fileCount {
             if index < images.count {

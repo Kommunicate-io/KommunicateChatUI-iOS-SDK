@@ -23,6 +23,13 @@ var camera = KMChatCameraType.back
 
 protocol KMChatCustomCameraProtocol: AnyObject {
     func customCameraDidTakePicture(cropedImage: UIImage)
+    func customCameraDidTakePicture(cropedImage: UIImage, caption: String)
+}
+
+extension KMChatCustomCameraProtocol {
+    func customCameraDidTakePicture(cropedImage: UIImage, caption _: String) {
+        customCameraDidTakePicture(cropedImage: cropedImage)
+    }
 }
 
 final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCapturePhotoCaptureDelegate, Localizable {
@@ -34,6 +41,7 @@ final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCaptur
     var asset: PHAsset!
     var allPhotos: PHFetchResult<PHAsset>!
     var selectedImage: UIImage!
+    var allowsCaption = false
     var cameraMode: KMChatCameraPhotoType = .noCropOption
     let option = PHImageRequestOptions()
 
@@ -75,12 +83,19 @@ final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCaptur
         checkPhotoLibraryPermission()
         reloadCamera()
         addConstraints()
+        setupCloseButton()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setupNavigation()
         setupView()
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.setNavigationBarHidden(false, animated: animated)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -113,7 +128,7 @@ final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCaptur
         }
     }
 
-    static func makeInstanceWith(delegate: KMChatCustomCameraProtocol, and configuration: KMChatConfiguration) -> KMChatBaseNavigationViewController? {
+    static func makeInstanceWith(delegate: KMChatCustomCameraProtocol, and configuration: KMChatConfiguration, allowsCaption: Bool = false) -> KMChatBaseNavigationViewController? {
         let storyboard = UIStoryboard.name(storyboard: UIStoryboard.Storyboard.camera, bundle: Bundle.km)
         guard
             let vc = storyboard.instantiateViewController(withIdentifier: "CustomCameraNavigationController")
@@ -121,6 +136,8 @@ final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCaptur
             let cameraVC = vc.viewControllers.first as? KMChatCustomCameraViewController else { return nil }
         cameraVC.setCustomCamDelegate(camMode: .noCropOption, camDelegate: delegate)
         cameraVC.configuration = configuration
+        cameraVC.allowsCaption = allowsCaption
+        vc.modalPresentationStyle = .fullScreen
         return vc
     }
 
@@ -191,6 +208,29 @@ final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCaptur
     private func setupView() {
         btnCapture.imageView?.tintColor = UIColor.white
         btnSwitchCam.imageView?.tintColor = UIColor.white
+        view.backgroundColor = .black
+        previewGallery.backgroundColor = .clear
+        previewGallery.superview?.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+    }
+
+    private func setupCloseButton() {
+        let closeButton = UIButton(type: .system)
+        let symbol = UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+        closeButton.setImage(UIImage(systemName: "xmark", withConfiguration: symbol), for: .normal)
+        closeButton.tintColor = .white
+        closeButton.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        closeButton.layer.cornerRadius = 20
+        closeButton.layer.borderWidth = 1
+        closeButton.layer.borderColor = UIColor.white.withAlphaComponent(0.15).cgColor
+        closeButton.accessibilityLabel = SystemMessage.ButtonName.Cancel
+        closeButton.addTarget(self, action: #selector(dismissCameraPress(_:)), for: .touchUpInside)
+        view.addViewsForAutolayout(views: [closeButton])
+        NSLayoutConstraint.activate([
+            closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            closeButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            closeButton.widthAnchor.constraint(equalToConstant: 40),
+            closeButton.heightAnchor.constraint(equalToConstant: 40)
+        ])
     }
 
     private func addConstraints() {
@@ -476,6 +516,7 @@ final class KMChatCustomCameraViewController: KMChatBaseViewController, AVCaptur
         } else if let customCameraPreviewVC = destination as? KMChatCustomCameraPreviewViewController {
             customCameraPreviewVC.configuration = configuration
             customCameraPreviewVC.setSelectedImage(pickImage: selectedImage, camDelegate: customCamDelegate)
+            customCameraPreviewVC.allowsCaption = allowsCaption
         }
     }
 }
@@ -535,7 +576,10 @@ extension KMChatCustomCameraViewController: UICollectionViewDelegate, UICollecti
             cell.imgPreview.image = image
         })
 
-        cell.imgPreview.backgroundColor = UIColor.white
+        cell.imgPreview.backgroundColor = UIColor(white: 0.15, alpha: 1)
+        cell.imgPreview.alpha = 1
+        cell.imgPreview.layer.cornerRadius = 10
+        cell.imgPreview.clipsToBounds = true
 
         return cell
     }

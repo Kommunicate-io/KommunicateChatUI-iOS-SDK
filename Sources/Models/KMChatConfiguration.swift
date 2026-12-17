@@ -184,8 +184,8 @@ public struct KMChatConfiguration {
 
     /// If true, then the new iOS Photos UI would be shown in iOS 14+ devices.
     /// It handles content restrictions in iOS 14 and above.
-    /// Default value is false.
-    public var isNewSystemPhotosUIEnabled = false
+    /// Default value is true.
+    public var isNewSystemPhotosUIEnabled = true
 
     /// Set the message menu options to show on the message long tap.
     public var messageMenuOptions: [KMChatMessageCell.MenuOption] = [.copy]

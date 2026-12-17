@@ -86,6 +86,13 @@ public struct KMChatAppSettingsUserDefaults {
     }
 
     /// Attachment icons tint color
+    func getAccentColor() -> UIColor {
+        if let attachmentIconsTintColor = getAppSettings()?.attachmentIconsTintColor {
+            return UIColor(hexString: attachmentIconsTintColor)
+        }
+        return getAppPrimaryColor()
+    }
+
     public func getAttachmentIconsTintColor() -> UIColor {
         if let existingAppSettings = getAppSettings(), let attachmentIconsTintColor = existingAppSettings.attachmentIconsTintColor {
             return UIColor(hexString: attachmentIconsTintColor)

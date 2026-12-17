@@ -256,32 +256,12 @@
                                     <constraint firstItem="eBc-b7-fFI" firstAttribute="top" secondItem="jjH-Ng-oKf" secondAttribute="top" id="wVi-Ex-EG9"/>
                                 </constraints>
                             </scrollView>
-                            <button opaque="NO" contentMode="scaleAspectFit" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Qmd-9l-XcD">
-                                <rect key="frame" x="321" y="549" width="38" height="38"/>
-                                <color key="backgroundColor" red="0.019607843137254902" green="0.47058823529411764" blue="1" alpha="0.59999999999999998" colorSpace="calibratedRGB"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" constant="38" id="S9q-oT-pvp"/>
-                                    <constraint firstAttribute="width" constant="38" id="kju-BL-rjd"/>
-                                </constraints>
-                                <state key="normal" image="icon_send_white"/>
-                                <userDefinedRuntimeAttributes>
-                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                        <integer key="value" value="19"/>
-                                    </userDefinedRuntimeAttribute>
-                                    <userDefinedRuntimeAttribute type="boolean" keyPath="clipsToBounds" value="YES"/>
-                                </userDefinedRuntimeAttributes>
-                                <connections>
-                                    <action selector="sendPhotoPress:" destination="dyl-zf-n0M" eventType="touchUpInside" id="oL7-V5-q2f"/>
-                                </connections>
-                            </button>
                         </subviews>
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="calibratedWhite"/>
                         <constraints>
-                            <constraint firstItem="Dnq-L0-ql2" firstAttribute="top" secondItem="Qmd-9l-XcD" secondAttribute="bottom" constant="16" id="44Z-CM-QG1"/>
                             <constraint firstItem="jjH-Ng-oKf" firstAttribute="leading" secondItem="JZe-R1-hhH" secondAttribute="leading" id="A8e-zr-eBc"/>
-                            <constraint firstAttribute="trailing" secondItem="Qmd-9l-XcD" secondAttribute="trailing" constant="16" id="KLZ-Nx-zTD"/>
                             <constraint firstAttribute="trailing" secondItem="jjH-Ng-oKf" secondAttribute="trailing" id="Kph-Ug-vUa"/>
-                            <constraint firstItem="jjH-Ng-oKf" firstAttribute="bottom" secondItem="Dnq-L0-ql2" secondAttribute="top" id="Qaq-lR-o4q"/>
+                            <constraint firstItem="jjH-Ng-oKf" firstAttribute="bottom" secondItem="JZe-R1-hhH" secondAttribute="bottom" id="Qaq-lR-o4q"/>
                             <constraint firstItem="jjH-Ng-oKf" firstAttribute="top" secondItem="JZe-R1-hhH" secondAttribute="top" id="xhI-q5-HMj"/>
                         </constraints>
                     </view>
