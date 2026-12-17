@@ -772,7 +772,7 @@ open class KMChatChatBar: UIView, Localizable {
     }
 
     func showAttachmentPreview(thumbnail: UIImage?, isVideo: Bool, name: String, meta: String) {
-        let accent = configuration.chatBar.sendButtonTintColor ?? KMChatAppSettingsUserDefaults().getAttachmentIconsTintColor()
+        let accent = configuration.chatBar.sendButtonTintColor ?? KMChatAppSettingsUserDefaults().getAccentColor()
         attachmentPreview.configure(thumbnail: thumbnail, isVideo: isVideo, name: name, meta: meta, accentColor: accent)
         attachmentPreview.isHidden = false
         attachmentPreview.constraint(withIdentifier: ConstraintIdentifier.attachmentPreviewHeight.rawValue)?.constant = 60

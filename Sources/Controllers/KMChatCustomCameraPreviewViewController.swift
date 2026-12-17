@@ -177,9 +177,8 @@ final class KMChatCustomCameraPreviewViewController: KMChatBaseViewController, L
         navigationController?.dismiss(animated: true, completion: nil)
     }
 
-
     private var accentColor: UIColor {
-        configuration.chatBar.sendButtonTintColor ?? KMChatAppSettingsUserDefaults().getAttachmentIconsTintColor()
+        configuration.chatBar.sendButtonTintColor ?? KMChatAppSettingsUserDefaults().getAccentColor()
     }
 
     private func setupFloatingButtons() {
