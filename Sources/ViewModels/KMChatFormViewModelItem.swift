@@ -93,13 +93,16 @@ class FormViewModelTextItem: FormViewModelItem {
     let label: String
     let placeholder: String?
     let validation: Validation?
+    let isReadOnly: Bool
 
     init(label: String,
          placeholder: String?,
-         validation: Validation?) {
+         validation: Validation?,
+         isReadOnly: Bool) {
         self.label = label
         self.placeholder = placeholder
         self.validation = validation
+        self.isReadOnly = isReadOnly
     }
 }
 
@@ -203,7 +206,8 @@ extension KMFormTemplate {
                 items.append(FormViewModelTextItem(
                     label: label,
                     placeholder: placeHolder,
-                    validation: elementData.validation
+                    validation: elementData.validation,
+                    isReadOnly: elementData.readonly?.isEnabled ?? false
                 ))
             case .textarea:
                 guard let elementData = element.data,
