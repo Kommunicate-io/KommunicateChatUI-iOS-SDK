@@ -17,6 +17,7 @@ class KMChatFormTextItemCell: UITableViewCell {
             valueTextField.attributedPlaceholder =
                 NSAttributedString(string: item.placeholder ?? "")
             valueTextField.placeholderColor = .lightGray
+            valueTextField.isEnabled = !item.isReadOnly
         }
     }
 

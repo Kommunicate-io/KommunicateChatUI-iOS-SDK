@@ -25,6 +25,16 @@ struct KMFormTemplate: Decodable {
         let action: Action?
         let options: [Option]?
         let validation: Validation?
+        let readonly: ReadOnly?
+    }
+
+    struct ReadOnly: Decodable {
+        let isEnabled: Bool
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            isEnabled = (try? container.decode(Bool.self)) ?? ((try? container.decode(String.self)) == "true")
+        }
     }
 
     struct Option: Decodable {
